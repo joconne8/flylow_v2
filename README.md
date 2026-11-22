@@ -19,7 +19,7 @@ All flights, providers, notifications, vault references, and purchases are simul
 
 ## Demo Video
 
-Google Drive link: [ADD LINK] (viewing access granted to the course instructor and TA)
+Google Drive link: [demo-draft video](https://drive.google.com/file/d/1BUc1F7Vy_UpLOcxzD07cT6TtUVQ7fOj2/view?usp=sharing) (viewing access granted to the course instructor and TA)
 
 ## What's new in this revision
 
