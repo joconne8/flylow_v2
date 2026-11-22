@@ -180,7 +180,7 @@ No API keys or database are required. The workspace contains unused backend/shar
 
 ## AI-assisted development
 
-Earlier milestones were built with Replit Agent and Replit's design and testing assistants. This revision was planned and implemented with Claude Code (Anthropic), using sub-agents for authority hardening, parser work, before-evidence reproduction, browser testing and documentation. All of this is separate from the rule-based "AI" feature inside FlyLow. Details, representative prompts, human judgment and verification are in the **[AI-use disclosure](ai-use-disclosure.md)**.
+Earlier milestones were built with Replit Agent and Replit's design and testing assistants. In this revision I used Claude Code (Anthropic) to assist in generating the code changes, with help on testing and writing. All of this is separate from the rule-based "AI" feature inside FlyLow. Details, representative prompts, human judgment and verification are in the **[AI-use disclosure](ai-use-disclosure.md)**.
 
 ## Assignment submission (Project Prototype Revision)
 
