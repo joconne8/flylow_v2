@@ -88,6 +88,9 @@ function authorityOf(x: unknown): Authority | null {
     revokedAt: isStr(x.revokedAt) ? x.revokedAt : null,
     invalidatedAt: isStr(x.invalidatedAt) ? x.invalidatedAt : tampered ? new Date(0).toISOString() : null,
     invalidatedReason: isStr(x.invalidatedReason) ? x.invalidatedReason : tampered ? 'Stored snapshot failed its integrity check.' : null,
+    // Legacy authorities saved before single-use approvals have no usedAt; treat them as unused (receipts still block reuse).
+    usedAt: isStr(x.usedAt) ? x.usedAt : null,
+    usedReceiptId: isStr(x.usedReceiptId) ? x.usedReceiptId : null,
   };
 }
 

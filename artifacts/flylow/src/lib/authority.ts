@@ -3,7 +3,7 @@ import { type Policy, policiesEqual, validatePolicy } from './policy';
 import { type FlightProvider } from './providers';
 import { policyForOffer, policyToDraft, rulesFor } from './results';
 import {
-  type AuditEntry, type BookingReceipt, type Cabin, type FlightOffer, type PricedOffer, type RepriceScenario, fnv, usd,
+  type AuditEntry, type BookingReceipt, type Cabin, type FlightOffer, type PricedOffer, type RepriceScenario, fnv, usd, usdExact,
 } from './types';
 import { isValidIsoDate } from './policy';
 
@@ -25,6 +25,9 @@ export interface Authority {
   revokedAt: string | null;
   invalidatedAt: string | null;
   invalidatedReason: string | null;
+  /** Single use: set once this approval has produced a simulated booking. */
+  usedAt: string | null;
+  usedReceiptId: string | null;
 }
 
 export function fingerprintPolicy(p: Policy): string {
@@ -44,6 +47,26 @@ export const isPosSafeInt = (n: unknown): n is number => typeof n === 'number' &
 
 function deepFreeze<T extends object>(o: T): T { Object.freeze(o); return o; }
 
+/** Whole dollars when exact, otherwise cents, so a limit message never shows two different amounts as equal. */
+export function money(cents: number): string { return cents % 100 === 0 ? usd(cents) : usdExact(cents); }
+
+export interface LimitErrors { cap: string | null; threshold: string | null }
+
+/** Spending cap must not exceed the trip max, and the confirmation threshold must not exceed the cap. Equal is allowed. */
+export function limitErrors(spendCapCents: number, thresholdCents: number, maxTotalCents: number | null): LimitErrors {
+  let cap: string | null = null;
+  let threshold: string | null = null;
+  if (!isPosSafeInt(spendCapCents)) cap = 'Spending cap must be a whole number of cents greater than 0.';
+  else if (maxTotalCents !== null && spendCapCents > maxTotalCents) {
+    cap = `Spending cap (${money(spendCapCents)}) is higher than this trip's max total (${money(maxTotalCents)}). Lower the cap to ${money(maxTotalCents)} or less, or raise the max total on the Search page.`;
+  }
+  if (!isPosSafeInt(thresholdCents)) threshold = 'Confirmation threshold must be a whole number of cents greater than 0.';
+  else if (isPosSafeInt(spendCapCents) && thresholdCents > spendCapCents) {
+    threshold = `Confirmation threshold (${money(thresholdCents)}) is higher than the spending cap (${money(spendCapCents)}), so FlyLow would never ask you to confirm. Set it to ${money(spendCapCents)} or less.`;
+  }
+  return { cap, threshold };
+}
+
 export interface AuthorityInput { policy: Policy; scope: ApprovedScope; expiresAt: string; spendCapCents: number; confirmThresholdCents?: number; enabled?: boolean }
 
 export function createAuthority(input: AuthorityInput, now: Date = new Date()):
@@ -51,11 +74,12 @@ export function createAuthority(input: AuthorityInput, now: Date = new Date()):
   const errors: string[] = [];
   if (!isValidIsoDate(input.expiresAt)) errors.push('Expiry must be a real date (YYYY-MM-DD).');
   else if (isExpired(input.expiresAt, now)) errors.push('Expiry must not be in the past.');
-  if (!isPosSafeInt(input.spendCapCents)) errors.push('Spending cap must be a whole number of cents greater than 0.');
   const th = input.confirmThresholdCents ?? DEFAULT_CONFIRM_CENTS;
-  if (!isPosSafeInt(th)) errors.push('Confirmation threshold must be a whole number of cents greater than 0.');
-  if (!validScope(input.scope)) errors.push('Traveler count, cabin and airlines are invalid.');
   const pv = input.policy && typeof input.policy === 'object' ? validatePolicy(policyToDraft(input.policy)) : null;
+  const lim = limitErrors(input.spendCapCents, th, pv && pv.ok ? pv.policy.budgetCents : null);
+  if (lim.cap) errors.push(lim.cap);
+  if (lim.threshold) errors.push(lim.threshold);
+  if (!validScope(input.scope)) errors.push('Traveler count, cabin and airlines are invalid.');
   if (!pv || !pv.ok) errors.push('Policy is invalid.');
   else if (!policiesEqual(pv.policy, input.policy)) errors.push('Policy is not in canonical validated form (check cents and casing).');
   if (errors.length || !pv || !pv.ok) return { ok: false, errors };
@@ -67,6 +91,7 @@ export function createAuthority(input: AuthorityInput, now: Date = new Date()):
       id: `auth_${fnv(`${fingerprintPolicy(policy)}|${now.toISOString()}|${input.spendCapCents}`)}`, createdAt: now.toISOString(),
       policy, scope, fingerprint: fingerprintPolicy(policy), expiresAt: input.expiresAt, spendCapCents: input.spendCapCents,
       confirmThresholdCents: th, enabled: input.enabled ?? true, vaultRequired: true, revokedAt: null, invalidatedAt: null, invalidatedReason: null,
+      usedAt: null, usedReceiptId: null,
     },
   };
 }
@@ -75,18 +100,27 @@ export function revokeAuthority(a: Authority, now: Date = new Date()): Authority
   return a.revokedAt ? a : { ...a, revokedAt: now.toISOString() };
 }
 
+export const POLICY_EDIT_REASON = 'Policy was edited after approval. Approve a new authority.';
+
 /** Any change to the approved policy invalidates the authority; the snapshot itself is never mutated. */
 export function invalidateOnPolicyEdit(a: Authority, edited: Policy, now: Date = new Date()): Authority {
   if (a.invalidatedAt || policiesEqual(a.policy, edited)) return a;
-  return { ...a, invalidatedAt: now.toISOString(), invalidatedReason: 'Policy was edited after approval. Approve a new authority.' };
+  return { ...a, invalidatedAt: now.toISOString(), invalidatedReason: POLICY_EDIT_REASON };
 }
 
-export type AuthorityState = 'active' | 'revoked' | 'invalidated' | 'expired' | 'disabled' | 'vault_missing' | 'tampered';
+/** Records that this single-use approval produced a booking. The first booking wins; later calls are no-ops. */
+export function markAuthorityUsed(a: Authority, receipt: Pick<BookingReceipt, 'id' | 'createdAt'>): Authority {
+  return a.usedAt ? a : { ...a, usedAt: receipt.createdAt, usedReceiptId: receipt.id };
+}
 
+export type AuthorityState = 'active' | 'revoked' | 'invalidated' | 'expired' | 'disabled' | 'vault_missing' | 'tampered' | 'used';
+
+/** Precedence: revoked, invalidated, tampered, then used (permanent), then the reversible states. */
 export function authorityState(a: Authority, now: Date, vaultConnected: boolean): AuthorityState {
   if (a.revokedAt) return 'revoked';
   if (a.invalidatedAt) return 'invalidated';
   if (fingerprintPolicy(a.policy) !== a.fingerprint) return 'tampered';
+  if (a.usedAt) return 'used';
   if (isExpired(a.expiresAt, now)) return 'expired';
   if (!a.enabled) return 'disabled';
   if (!vaultConnected) return 'vault_missing';
@@ -100,6 +134,7 @@ export type GateDecision = 'BOOK' | 'NEEDS_CONFIRMATION' | 'REJECT' | 'NEEDS_REV
 const STATE_TEXT: Record<AuthorityState, string> = {
   active: 'Authority is approved, enabled and unexpired.', revoked: 'Authority was revoked.', invalidated: 'Policy edited after approval.',
   expired: 'Authority has expired.', disabled: 'Authority is switched off.', vault_missing: 'Mock vault is not connected.', tampered: 'Approved snapshot no longer matches its fingerprint.',
+  used: 'This approval was already used for one booking. Approve a new authority to book again.',
 };
 
 export interface GateInput { authority: Authority; offer: FlightOffer; now: Date; vaultConnected: boolean; confirmed: boolean }
@@ -111,7 +146,7 @@ export function validatePurchase(i: GateInput): GateResult {
   const st = authorityState(a, i.now, true);
   const checks: GateCheck[] = [];
   const add = (id: string, label: string, status: CheckStatus, detail: string) => checks.push({ id, label, status, detail });
-  const approvalOk = !a.revokedAt && !a.invalidatedAt && st !== 'tampered';
+  const approvalOk = !a.revokedAt && !a.invalidatedAt && st !== 'tampered' && !a.usedAt;
   add('approval', 'Approval', approvalOk ? 'pass' : 'fail', approvalOk ? 'Approved policy snapshot intact.' : STATE_TEXT[st]);
   const exp = isExpired(a.expiresAt, i.now);
   add('expiry', 'Expiry', exp ? 'fail' : 'pass', exp ? `Expired or invalid expiry (${String(a.expiresAt)}).` : `Valid through ${a.expiresAt}.`);
@@ -162,7 +197,11 @@ export interface PurchaseContext {
   confirmedTotalCents?: number;
   existingReceipts: BookingReceipt[];
 }
-export interface PurchaseResult { outcome: PurchaseOutcome; gate: GateResult | null; audit: AuditEntry[]; receipt: BookingReceipt | null; pricedCents: number | null }
+export interface PurchaseResult {
+  outcome: PurchaseOutcome; gate: GateResult | null; audit: AuditEntry[]; receipt: BookingReceipt | null; pricedCents: number | null;
+  /** Plain-language reason when the request was stopped before any provider call (e.g. approval already used). */
+  reason?: string;
+}
 
 export function idempotencyKey(authorityId: string, offerId: string): string { return `${authorityId}|${offerId}`; }
 
@@ -176,6 +215,16 @@ export async function runPurchase(c: PurchaseContext): Promise<PurchaseResult> {
   if (dup) {
     log('order.duplicate_suppressed', `Order already exists (${dup.reference}); no second order created.`);
     return { outcome: 'DUPLICATE', gate: null, audit, receipt: dup, pricedCents: dup.totalCents };
+  }
+  // Single use: receipts are the source of truth. Any other booking under this approval blocks a second one.
+  const prior = c.existingReceipts.find((r) => r.authorityId === c.authority.id && r.idempotencyKey !== key);
+  if (prior || c.authority.usedAt) {
+    const reason = prior
+      ? `This approval was already used for booking ${prior.reference} (${usd(prior.totalCents)}). Approve a new authority to book again.`
+      : 'This approval was already used for one booking. Approve a new authority to book again.';
+    log('authority.used', `${reason} No provider call made; no order created.`);
+    const gate: GateResult = { decision: 'BLOCK', checks: [{ id: 'approval', label: 'Approval', status: 'fail', detail: reason }], reasons: [`Approval: ${reason}`] };
+    return { outcome: 'BLOCKED', gate, audit, receipt: null, pricedCents: null, reason };
   }
   const cap = c.authority.policy.budgetCents;
   const confirmedTotal = c.confirmed && isPosSafeInt(c.confirmedTotalCents) ? c.confirmedTotalCents : undefined;

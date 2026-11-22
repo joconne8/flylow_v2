@@ -60,11 +60,17 @@ export function policyToDraft(p: Policy): PolicyDraft {
   };
 }
 
-export function draftToSettings(d: PolicyDraft, base: SearchSettings = DEFAULT_SETTINGS): SearchSettings {
+/** Search-form values that live outside PolicyDraft (e.g. from the NL parser). Omitted keys keep the base value. */
+export interface DraftExtras { passengers?: number | null; cabin?: Cabin }
+
+export function draftToSettings(d: PolicyDraft, base: SearchSettings = DEFAULT_SETTINGS, extras: DraftExtras = {}): SearchSettings {
   const n = (v: string, f: number) => (v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : f);
   const exact = d.outboundStart === d.outboundEnd && d.returnStart === d.returnEnd && d.outboundStart !== '';
+  const px = extras.passengers;
+  const passengers = typeof px === 'number' && Number.isInteger(px) && px >= 1 && px <= 9 ? px : base.passengers;
+  const cabin = extras.cabin && ['economy', 'premium', 'business'].includes(extras.cabin) ? extras.cabin : base.cabin;
   return {
-    ...base, origin: d.origin.toUpperCase(), destination: d.destination.toUpperCase(),
+    ...base, passengers, cabin, origin: d.origin.toUpperCase(), destination: d.destination.toUpperCase(),
     dateMode: exact ? 'exact' : 'flexible',
     outboundStart: d.outboundStart, outboundEnd: d.outboundEnd, returnStart: d.returnStart, returnEnd: d.returnEnd,
     budgetUsd: d.budgetUsd, checkedBags: n(d.checkedBags, base.checkedBags),

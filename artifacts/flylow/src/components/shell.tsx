@@ -9,8 +9,8 @@ const NAV = [
   { href: '/tracker', label: 'Track', match: (l: string) => l.startsWith('/tracker') },
   { href: '/autobook', label: 'Auto-book', match: (l: string) => l.startsWith('/autobook') || l.startsWith('/receipt') },
   { href: '/vault', label: 'Vault', match: (l: string) => l.startsWith('/vault') },
-  { href: '/basic', label: 'Basic demo', match: (l: string) => l === '/basic' },
 ];
+const V1_TITLE = 'The original first prototype (v1), kept for comparison. Not part of the FlyLow v2 flow.';
 
 export function Shell({ children }: { children: ReactNode }) {
   const [loc] = useLocation();
@@ -36,9 +36,16 @@ export function Shell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          <Link href="/tracker" className="ml-auto flex items-center gap-1 text-xs text-muted-foreground" data-testid="link-notifications">
-            <BellRing className="h-4 w-4" /> {unread}
-          </Link>
+          <div className="ml-auto flex items-center gap-3">
+            <Link href="/tracker" className="flex items-center gap-1 text-xs text-muted-foreground" data-testid="link-notifications">
+              <BellRing className="h-4 w-4" /> {unread}
+            </Link>
+            <span aria-hidden className="h-5 w-px bg-border" />
+            <Link href="/basic" title={V1_TITLE} aria-label={`v1 (original). ${V1_TITLE}`} data-testid="link-nav-v1"
+              className="px-2.5 py-1 rounded-full text-xs whitespace-nowrap border border-dashed border-border text-muted-foreground/80 hover:text-foreground">
+              v1 (original)
+            </Link>
+          </div>
         </div>
       </header>
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-6 sm:py-8">{children}</main>

@@ -6,6 +6,7 @@ import {
 } from '@/lib/policy';
 import { OFFERS, formatCents, type Offer } from '@/lib/fixtures';
 import { evaluateOffer, type Evaluation, type RuleStatus } from '@/lib/evaluateOffer';
+import { Link } from 'wouter';
 
 function Step({ n, title, sub, children, locked }: { n: string; title: string; sub: string; children: ReactNode; locked?: boolean }) {
   return (
@@ -141,6 +142,10 @@ export default function BasicPage() {
 
   return (
     <div className="paper-grain min-h-[100dvh] bg-background">
+      <div role="note" className="bg-accent text-accent-foreground text-center text-xs sm:text-sm px-3 py-2" data-testid="banner-v1">
+        You're viewing the original v1 prototype, kept for comparison.{' '}
+        <Link href="/search" className="font-semibold underline underline-offset-2" data-testid="link-back-v2">&larr; Back to FlyLow v2</Link>
+      </div>
       <div role="note" className="sticky top-0 z-30 bg-foreground text-background text-center font-mono text-[11px] sm:text-xs tracking-wider py-2 px-3" data-testid="banner-prototype">
         Basic course prototype • simulated AI and booking • no live fares
       </div>
