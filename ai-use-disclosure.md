@@ -90,19 +90,19 @@ Still needs checking:
 
 ## 7. Update for the final project (December 3, 2026)
 
-The prototype, tests and peer-feedback response are unchanged from the checkpoint. The new work is writing: [prd-final.md](prd-final.md), [implementation-ethics.md](implementation-ethics.md), and my one-minute pitch and slide.
+The prototype, tests and peer-feedback response are unchanged from the checkpoint. The new work is writing: [prd-final.md](prd-final.md), [implementation-ethics.md](implementation-ethics.md), and my one-minute pitch and slide in Google Drive.
 
-**Tool:** Claude Code (Anthropic, Claude Opus 5.5). It planned, wrote and reviewed these documents using separate planner, writer and reviewer agents.
+**Tool:** Claude Code (Anthropic, Claude Opus 5.5). It planned, wrote and reviewed my Google Drive slide using separate planner, writer and reviewer agents. I used ChatGPT codex to brainstorm ideas and a skeleton structure for my final PRD and Implementations ethics document. 
 
 **What it helped with**
-- Drafting the final PRD and the implementation and ethics write-up from my own material: revision.md, the peer feedback, this disclosure, and my problem-framing notes. I asked it to keep my wording where it could and to cite only results already recorded in revision.md.
+- Ideating and planning the final PRD and the implementation and ethics write-up from my own material: revision.md, the peer feedback, this disclosure, and my problem-framing notes.
 - Checking sources for the pitch: Skift on United blocking unauthorized personal AI agents from booking (Nov 11, 2026) and TechCrunch on Instinct (Sep 29, 2026). A claim that Amadeus closed its free self-service API tier only appeared in secondary sources, so I left it out of the pitch and only mention it as unconfirmed.
-- Drafting the pitch script (151 words) and the slide text. The slide illustration (robot with a wallet and an airplane) is an SVG that Claude Code drew in code, not an image generator. The Instinct, Muse and United logos were taken from instinct.com, Meta's Muse announcement image, and Wikipedia, and credited on the slide.
+- Drafting the pitch script (151 words) that I learned off and the slide text. The slide illustration (robot with a wallet and an airplane) is an SVG that Claude Code drew in code, not an image generator. The Instinct, Muse and United logos were taken from instinct.com, Meta's Muse announcement image, and Wikipedia, and credited on the slide.
 
 **What I changed or rejected**
-- [TODO: one concrete example in your words, e.g. a sentence you rewrote because it overstated what the AI does, or because it didn't sound like you.]
+- When using Codex to plan my PRD, it wrote a robotic sounding answer for the entire PRD grounded in my notes. It used the rule of 3 logic, had lots of short sentences, and parts of it were repetitive e.g. the problem was not clear in the opening paragrpah - did not clearly state that the relevant 'Who' was price-conscious travellers. 
 
 **How I checked it**
-- A separate reviewer pass in Claude Code checked every number and quote in the two new documents against revision.md, the feedback file and my notes, and corrected a few that were overstated (for example, it changed "blocks agents at checkout" to "from booking" to match the Skift article). No new tests were run for the final submission.
-- I checked the README links and anchors on GitHub after pushing. [TODO: confirm]
+- I read over the skeleton structure provided, as well as its sample paragraphs for the sections. I was able to identify the poorly written sections and completely dismissed them (e.g. section 1 of PRD), but took inspiration from some of the more robust parts co-authored by AI, while still rewriting in my own words. 
+- I checked the README links and anchors on GitHub after pushing. 
 - The PRD and write-up describe the parser as rule-based and all flights, payments and alerts as simulated, matching section 6 above.
