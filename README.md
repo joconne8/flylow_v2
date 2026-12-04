@@ -8,6 +8,8 @@ FlyLow is a coursework prototype for a flight marketplace with constrained booki
 
 All flights, providers, notifications, vault references, and purchases are simulated. No ticket is issued, no payment is taken, and no airline is contacted.
 
+**Final project (December 3, 2026):** [Final PRD](prd-final.md) · [Implementation and ethics write-up](implementation-ethics.md) · [AI-use disclosure](ai-use-disclosure.md) · [Demo Video](#demo-video)
+
 ## Live prototype
 
 - **FlyLow v2:** https://fly-low-assignment-2.replit.app
@@ -15,11 +17,13 @@ All flights, providers, notifications, vault references, and purchases are simul
 
 **Access:** no login or API keys. Open the link in any modern browser. All data (trackers, approvals, receipts, logs) is stored in your own browser's localStorage and does not sync between devices. Use only sample information. Never enter real passwords, card numbers, or passport data.
 
-> **Deployment note:** the Replit deployment must be **redeployed from this revision** to show the changes below. Until then, the live link may still serve the previous milestone's build.
+> **Deployment note:** the live link was redeployed from this revision (see [AI-use disclosure, Verification](ai-use-disclosure.md#5-verification)). The final project submits this checkpoint prototype unchanged.
 
 ## Demo Video
 
 Google Drive link: [demo-draft video](https://drive.google.com/file/d/1BUc1F7Vy_UpLOcxzD07cT6TtUVQ7fOj2/view?usp=sharing) (viewing access granted to the course instructor and TA)
+
+This is the checkpoint walkthrough, reused for the final submission. It shows the user and problem, the central task, what is simulated, and a remaining limitation.
 
 ## What's new in this revision
 
@@ -33,8 +37,10 @@ Full details, peer-feedback response, five-case evaluation, before/after compari
 
 | Document | Contents |
 | --- | --- |
+| [Final PRD](prd-final.md) | Final product requirements: user and problem, central journey, feature status (functional / simulated / manual / partial / planned), AI role, implementation, evidence and decisions, limitations and next priorities |
+| [Implementation and ethics write-up](implementation-ethics.md) | Product judgment, building with AI, two risks, safeguards and what remains, entrepreneurial learning, two course concepts |
 | [Revision documentation](revision.md) | Priority improvements, response to peer feedback, five test cases, before-and-after comparison, interpretation, risk response, remaining limitations, next priorities |
-| [AI-use disclosure](ai-use-disclosure.md) | Tools used, development assistance, representative prompts, human judgment, verification, AI inside the product |
+| [AI-use disclosure](ai-use-disclosure.md) | Tools used, development assistance, representative prompts, human judgment, verification, AI inside the product, and an update for the final write-ups and pitch |
 | [Evidence screenshots](docs/evidence/) | Before (original commit `b81cb38`) and after screenshots from the browser walkthrough |
 | Code and assets | This repository: the app is in [`artifacts/flylow/`](artifacts/flylow/), and the logic and tests are in [`artifacts/flylow/src/lib/`](artifacts/flylow/src/lib/) |
 
@@ -154,6 +160,17 @@ The fixture, clarification, disclosure and 390px-viewport checks also passed. On
 
 See [revision.md](revision.md) for remaining limitations ranked by their effect on the central task.
 
+## Proposed changes (not built)
+
+**None of these are in the submitted prototype.** The live app, the demo video, the [final PRD](prd-final.md) and the [implementation and ethics write-up](implementation-ethics.md) all describe the checkpoint build. These are the changes I would make next, in priority order. They expand on the [PRD's next priorities](prd-final.md#7-limitations-and-next-priorities).
+
+1. **Warn before booking the same flight twice.** Today a brand-new approval can book a flight that already has a receipt, with no warning. Before any auto-book, FlyLow would check existing receipts for the same offer or trip and block the booking until the user confirms it is intended. An optional total spending cap across all approvals would sit on top of that. This closes the overspending risk that peer testing found.
+2. **Make the tracker run by itself.** Tracking is currently manual ("Check offers now"). A simulated timer with simulated price movement would let the agent check on its own and auto-book when a fare drops, still inside the approved cap, threshold and expiry. That would let me test how much users trust an agent acting while they are away, which is the over-reliance question in the write-up.
+3. **Test the parser before adding an LLM.** First build a paraphrase test set of 30 to 50 ways to describe the same trip, including the phrasings that fail today (for example "Boston" and "next week"), and score the rule-based parser on it. Only then try an LLM behind the same confirmation screen. It would only fill the form, show where each value came from, and never grant booking authority. The rule layer would remain as the auditable check and the fallback. The trade-offs are API cost and sending trip details to a model provider.
+4. **Replace one mock with a sanctioned data source.** Swap one mock adapter for a booking API sandbox (for example, Duffel's test mode, subject to its current terms). This would test the finding that live fare data is hard to obtain, rather than only stating it, and it is the first step toward the sanctioned booking partner described in the PRD.
+
+The consent design (single-use authority with a cap, expiry, confirmation threshold, repricing and an audit receipt) would stay as it is. It is the part the evidence supports most.
+
 ## Run locally
 
 Use Node.js 24 and pnpm:
@@ -182,10 +199,22 @@ No API keys or database are required. The workspace contains unused backend/shar
 
 Earlier milestones were built with Replit Agent and Replit's design and testing assistants. In this revision I used Claude Code (Anthropic) to assist in generating the code changes, with help on testing and writing. All of this is separate from the rule-based "AI" feature inside FlyLow. Details, representative prompts, human judgment and verification are in the **[AI-use disclosure](ai-use-disclosure.md)**.
 
+For the final project I also used Claude Code to help draft the final PRD and the implementation and ethics write-up from my existing documents and notes, and to help with the pitch script and slide text. See section 7 of the disclosure.
+
+## Final project submission (Build, Evaluate, and Defend)
+
+- Final PRD: [prd-final.md](prd-final.md)
+- Implementation and ethics write-up: [implementation-ethics.md](implementation-ethics.md)
+- Prototype, code and assets: the checkpoint prototype, unchanged. Live at https://fly-low-assignment-2.replit.app (v1 original: https://fly-low-assignment-2.replit.app/basic). Code in [`artifacts/flylow/`](artifacts/flylow/)
+- Tests and feedback: [five-case evaluation](revision.md#4-evaluation), [peer-feedback response](revision.md#3-response-to-peer-feedback), [before-and-after comparison](revision.md#5-before-and-after-comparison-same-inputs), [risk response](revision.md#8-risk-response), [evidence screenshots](docs/evidence/)
+- AI-use disclosure: [ai-use-disclosure.md](ai-use-disclosure.md) (section 7 covers the final write-ups and pitch)
+- Demo video: see [Demo Video](#demo-video)
+- Individual slide: in the shared class deck
+
 ## Assignment submission (Project Prototype Revision)
 
 - Public code repository: https://github.com/joconne8/flylow_v2
-- Published Replit prototype: https://fly-low-assignment-2.replit.app (v1 original: https://fly-low-assignment-2.replit.app/basic). Redeploy from this revision before submitting.
+- Published Replit prototype: https://fly-low-assignment-2.replit.app (v1 original: https://fly-low-assignment-2.replit.app/basic). Redeployed from this revision.
 - Revision documentation: [revision.md](revision.md) · AI-use disclosure: [ai-use-disclosure.md](ai-use-disclosure.md)
 - Demo video: see [Demo Video](#demo-video) (Google Drive link with viewing access for the course instructor and TA)
 

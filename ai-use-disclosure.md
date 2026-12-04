@@ -8,8 +8,11 @@ Related: [README](README.md) · [Revision documentation](revision.md) · [Eviden
 
 | Milestone                                                    | Tool                                                          | How I used it                                                                               |
 | ------------------------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Problem Framing (Sept–Oct 2026) | **Instinct** and **ChatGPT Codex** | Instinct produced an early, much broader PRD; Codex organized my notes into the framing sections. I rejected Codex's first draft as too polished and not in my voice, and rewrote it |
+| First working slice plan (Oct 13) | **Instinct** | A build plan and sample fixture (ORD–DUB 2027 trip, offers A/B/C) that I used as demo data, labelled synthetic |
 | Earlier milestones (first prototype and the FlyLow v2 build) | **Replit Agent** and Replit's design/testing assistants | Building the original `/basic` prototype, the v2 app, and its first tests                 |
 | This revision                                                | **Claude Code** (Anthropic, Claude Opus 5.5) in VS Code | Generating the code changes for the prototype revision, plus related tests and writing help |
+| Final project (Dec 2026) | **Claude Code** (Anthropic, Claude Opus 5.5) in VS Code | Drafting the final PRD and implementation/ethics write-up from my own documents, checking market sources, and drafting the pitch script and slide text |
 
 ## 2. Development assistance
 
@@ -84,3 +87,22 @@ Still needs checking:
 | **Implementation status** | **Functional but rule-based and deterministic, not an LLM.** Flight data, providers (Amadeus/Duffel names are mock adapters), notifications, the vault, payments and bookings are all **simulated**                                                                   |
 | **Planned**               | An LLM-backed parser feeding the same editable draft, validation and explicit approval step                                                                                                                                                                                       |
 | **Boundary**              | Parsing never grants booking authority. Only an explicit, single-use, time-limited approval on the Auto-book page can lead to a simulated booking                                                                                                                                 |
+
+## 7. Update for the final project (December 3, 2026)
+
+The prototype, tests and peer-feedback response are unchanged from the checkpoint. The new work is writing: [prd-final.md](prd-final.md), [implementation-ethics.md](implementation-ethics.md), and my one-minute pitch and slide.
+
+**Tool:** Claude Code (Anthropic, Claude Opus 5.5). It planned, wrote and reviewed these documents using separate planner, writer and reviewer agents.
+
+**What it helped with**
+- Drafting the final PRD and the implementation and ethics write-up from my own material: revision.md, the peer feedback, this disclosure, and my problem-framing notes. I asked it to keep my wording where it could and to cite only results already recorded in revision.md.
+- Checking sources for the pitch: Skift on United blocking unauthorized personal AI agents from booking (Nov 11, 2026) and TechCrunch on Instinct (Sep 29, 2026). A claim that Amadeus closed its free self-service API tier only appeared in secondary sources, so I left it out of the pitch and only mention it as unconfirmed.
+- Drafting the pitch script (151 words) and the slide text. The slide illustration (robot with a wallet and an airplane) is an SVG that Claude Code drew in code, not an image generator. The Instinct, Muse and United logos were taken from instinct.com, Meta's Muse announcement image, and Wikipedia, and credited on the slide.
+
+**What I changed or rejected**
+- [TODO: one concrete example in your words, e.g. a sentence you rewrote because it overstated what the AI does, or because it didn't sound like you.]
+
+**How I checked it**
+- A separate reviewer pass in Claude Code checked every number and quote in the two new documents against revision.md, the feedback file and my notes, and corrected a few that were overstated (for example, it changed "blocks agents at checkout" to "from booking" to match the Skift article). No new tests were run for the final submission.
+- I checked the README links and anchors on GitHub after pushing. [TODO: confirm]
+- The PRD and write-up describe the parser as rule-based and all flights, payments and alerts as simulated, matching section 6 above.
